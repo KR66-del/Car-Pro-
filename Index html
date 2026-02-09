@@ -1,0 +1,128 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Car Pro - Drive & Earn</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-app-pub-3454603080231359" crossorigin="anonymous"></script>
+    <script>
+        // Your App ID: ca-app-pub-3454603080231359~9619216863
+        window.adsbygoogle = window.adsbygoogle || [];
+        const adConfig = function(o) {adsbygoogle.push(o);}
+    </script>
+    <style>
+        body { margin: 0; background: #333; overflow: hidden; font-family: sans-serif; }
+        canvas { display: block; background: #555; margin: 0 auto; border-left: 5px solid white; border-right: 5px solid white; }
+        #ui { position: absolute; top: 10px; left: 10px; color: white; font-size: 20px; font-weight: bold; pointer-events: none; }
+        .controls { position: absolute; bottom: 80px; width: 100%; display: flex; justify-content: space-around; }
+        .btn { width: 80px; height: 80px; background: rgba(255,255,255,0.3); border-radius: 50%; border: 2px solid white; color: white; font-size: 30px; display: flex; align-items: center; justify-content: center; user-select: none; }
+        #ad-container { position: absolute; bottom: 0; width: 100%; height: 50px; background: #000; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <div id="ui">Score: <span id="score">0</span></div>
+
+    <canvas id="gameCanvas"></canvas>
+
+    <div class="controls">
+        <div class="btn" id="leftBtn">◀</div>
+        <div class="btn" id="rightBtn">▶</div>
+    </div>
+
+    <div id="ad-container">
+        <ins class="adsbygoogle"
+             style="display:inline-block;width:320px;height:50px"
+             data-ad-client="ca-app-pub-3454603080231359"
+             data-ad-slot="9427645178"></ins>
+        <script> (adsbygoogle = window.adsbygoogle || []).push({}); </script>
+    </div>
+
+<script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    const scoreEl = document.getElementById("score");
+
+    canvas.width = window.innerWidth > 400 ? 400 : window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    let score = 0;
+    let gameActive = true;
+
+    // Car Object
+    const car = { x: canvas.width / 2 - 25, y: canvas.height - 150, w: 50, h: 80, speed: 5 };
+    const obstacles = [];
+
+    // Controls
+    let moveLeft = false;
+    let moveRight = false;
+
+    document.getElementById("leftBtn").ontouchstart = () => moveLeft = true;
+    document.getElementById("leftBtn").ontouchend = () => moveLeft = false;
+    document.getElementById("rightBtn").ontouchstart = () => moveRight = true;
+    document.getElementById("rightBtn").ontouchend = () => moveRight = false;
+
+    function spawnObstacle() {
+        const x = Math.random() * (canvas.width - 50);
+        obstacles.push({ x: x, y: -100, w: 50, h: 80 });
+    }
+
+    function update() {
+        if (!gameActive) return;
+
+        if (moveLeft && car.x > 0) car.x -= car.speed;
+        if (moveRight && car.x < canvas.width - car.w) car.x += car.speed;
+
+        if (Math.random() < 0.02) spawnObstacle();
+
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+            obstacles[i].y += 5;
+
+            // Collision Detection
+            if (car.x < obstacles[i].x + obstacles[i].w &&
+                car.x + car.w > obstacles[i].x &&
+                car.y < obstacles[i].y + obstacles[i].h &&
+                car.y + car.h > obstacles[i].y) {
+                gameOver();
+            }
+
+            if (obstacles[i].y > canvas.height) {
+                obstacles.splice(i, 1);
+                score++;
+                scoreEl.innerText = score;
+            }
+        }
+    }
+
+    function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Draw Player Car (Blue)
+        ctx.fillStyle = "#3498db";
+        ctx.fillRect(car.x, car.y, car.w, car.h);
+
+        // Draw Obstacles (Red)
+        ctx.fillStyle = "#e74c3c";
+        obstacles.forEach(obs => {
+            ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
+        });
+
+        requestAnimationFrame(() => {
+            update();
+            draw();
+        });
+    }
+
+    function gameOver() {
+        gameActive = false;
+        alert("Game Over! Score: " + score);
+       
+        // INTERSTITIAL AD TRIGGER (Logic for your Ad ID: 2985516010)
+        // Note: In a real APK, the SDK would trigger the full-screen ad here.
+        location.reload();
+    }
+
+    draw();
+</script>
+</body>
+</html>
